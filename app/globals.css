@@ -24,6 +24,8 @@
 /* 3. ESTILOS BASE */
 html {
   scroll-behavior: smooth;
+  /* Anclas y campos enfocados quedan por debajo de la barra fija */
+  scroll-padding-top: 6rem;
 }
 
 body {

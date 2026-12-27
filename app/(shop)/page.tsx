@@ -1,23 +1,23 @@
+import { connection } from "next/server";
 import Hero from "../components/layout/Hero.component";
 import InventoryCTA from "../components/shop/InventoryCTA.component";
 import MonthlySelection from "../components/shop/MonthlySelection.component";
 import NewArrivals from "../components/shop/NewArrivals.component";
 import UpcomingReleases from "../components/shop/Upcoming.component";
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  // Catálogo por petición: nada de esto debe quedar congelado en el build.
+  await connection();
+
   return (
     <div className="flex flex-col">
       <Hero />
-      {/* Sección de productos */}
       <NewArrivals />
-
-      {/* Banner de búsqueda/inventario */}
       <InventoryCTA />
-
-      {/* Seccion proximos lanzamientos */}
-      <UpcomingReleases />
-
-      {/* Esenciales / Selección de la casa */}
+      {/* El ancla vive fuera de la sección, que desaparece si no hay preventas */}
+      <div id="proximos">
+        <UpcomingReleases />
+      </div>
       <MonthlySelection />
     </div>
   );

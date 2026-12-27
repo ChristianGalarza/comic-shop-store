@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function InventoryCTA() {
   return (
     <section className="px-6 md:px-12 py-12 bg-background">
@@ -8,20 +10,22 @@ export default function InventoryCTA() {
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-brand-dark/20 rounded-full translate-x-1/3 translate-y-1/3 blur-3xl" />
 
           <div className="relative z-10 flex flex-col items-center">
-            <h3 className="text-4xl md:text-5xl font-black mb-6 tracking-tighter">
+            <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tighter">
               ¿BUSCAS ALGO <br className="sm:hidden" />{" "}
               <span className="italic">ESPECÍFICO?</span>
-            </h3>
+            </h2>
 
             <p className="text-indigo-100 mb-12 max-w-2xl mx-auto text-lg md:text-xl font-light leading-relaxed">
-              Accede a nuestra base de datos completa con más de{" "}
-              <strong className="text-white font-bold">10,000 títulos</strong>{" "}
-              clasificados por editorial, autor y año de publicación.
+              Busca en todo el catálogo por título y filtra por editorial,
+              cómics o mercancía, ejemplares nuevos o usados y preventas.
             </p>
 
-            <button className="bg-white text-brand-primary px-10 py-5 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] hover:scale-105 hover:shadow-2xl transition-all active:scale-95 shadow-xl">
+            <Link
+              href="/catalogo"
+              className="bg-white text-brand-primary px-10 py-5 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] hover:scale-105 hover:shadow-2xl transition-all active:scale-95 shadow-xl"
+            >
               VER CATÁLOGO COMPLETO
-            </button>
+            </Link>
           </div>
         </div>
       </div>
