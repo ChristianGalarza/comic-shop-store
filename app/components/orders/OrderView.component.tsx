@@ -153,7 +153,7 @@ function PendingPayment({
           te dio Stripe antes de que venza. OXXO puede tardar hasta el siguiente
           día hábil en confirmar el pago; cuando lo haga, el pedido pasará a
           “Pagado”. Mientras la ficha siga vigente, el pedido no se puede
-          cancelar.
+          cancelar; si vence sin pago, se cancela solo.
         </Notice>
       ) : (
         <Notice tone="warning">
@@ -170,13 +170,15 @@ function PendingPayment({
             Pagar {formatMoney(order.totalCents)}
           </a>
         )}
-        <ConfirmButton
-          label="Cancelar pedido"
-          question="¿Cancelar este pedido?"
-          confirmLabel="Sí, cancelar"
-          pending={cancelling}
-          onConfirm={cancel}
-        />
+        {order.paymentMethod !== "OXXO" && (
+          <ConfirmButton
+            label="Cancelar pedido"
+            question="¿Cancelar este pedido?"
+            confirmLabel="Sí, cancelar"
+            pending={cancelling}
+            onConfirm={cancel}
+          />
+        )}
         {polling ? (
           <span className="text-xs text-slate-500">
             Actualizando el estado…

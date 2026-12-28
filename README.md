@@ -67,3 +67,4 @@ Para probar un pago con tarjeta en Stripe usa `4242 4242 4242 4242`, cualquier f
 | `pnpm build` | Compila para producción |
 | `pnpm start` | Sirve la versión compilada en el puerto 3000 |
 | `pnpm lint` | Revisa el código con ESLint |
+| `pnpm typecheck` | Genera los tipos de rutas y revisa TypeScript |
