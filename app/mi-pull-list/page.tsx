@@ -8,7 +8,7 @@ export default function PullListPage() {
   return (
     <PageShell
       title="Mi pull list"
-      intro="Aquí están los próximos números de las series que sigues. Paga cada uno antes de su corte para que lo pidamos."
+      intro="Aquí están los próximos números de las series que sigues. Paga cada uno antes de su fecha límite para que lo pidamos."
     >
       <PullListView />
     </PageShell>

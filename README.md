@@ -15,8 +15,8 @@ Forma parte de tres repositorios:
 - Ver novedades, preventas y destacados en la portada.
 - Buscar en el catálogo y filtrar por editorial, tipo, estado (nuevo o usado) y preventa.
 - Elegir una variante en la ficha del producto y añadirla al carrito, que se guarda en el navegador.
-- Reservar preventas hasta su fecha de corte.
-- Seguir series y administrar los próximos números en «Mi pull list»: elegir portada y cantidad, omitir alguno y pagarlos juntos antes del corte.
+- Reservar preventas hasta su fecha límite.
+- Seguir series y administrar los próximos números en «Mi pull list»: elegir portada y cantidad, omitir alguno y pagarlos juntos antes de la fecha límite.
 - Crear una cuenta con correo y contraseña, y guardar teléfono y direcciones de envío.
 - Recibir a domicilio o recoger en la tienda.
 - Pagar en la página de Stripe y seguir el pedido en «Mis pedidos», donde también se puede retomar el pago o cancelar mientras esté pendiente.

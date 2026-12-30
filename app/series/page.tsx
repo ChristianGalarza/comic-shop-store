@@ -27,7 +27,7 @@ export default async function SeriesPage({
   return (
     <PageShell
       title="Series"
-      intro="Sigue una serie y recibe cada número nuevo. Pagas cada uno antes de su corte y cancelas cuando quieras."
+      intro="Sigue una serie y recibe cada número nuevo. Pagas cada uno antes de su fecha límite y cancelas cuando quieras."
     >
       <Form
         key={q}

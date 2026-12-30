@@ -133,7 +133,7 @@ function Cutoff({ item: { status, editable, closesAt } }: { item: PullItem }) {
   const cutoff = formatCutoff(closesAt);
   if (status === "TO_PAY") {
     return (
-      <p className="font-bold text-amber-800">Paga antes del {cutoff}</p>
+      <p className="font-bold text-amber-800">Fecha límite para pagar: {cutoff}</p>
     );
   }
   if (status === "PAYING" || status === "PAID") return null;

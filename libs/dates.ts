@@ -27,7 +27,7 @@ export function formatReleaseDate(iso: string): string {
 }
 
 /**
- * Corte de una preventa, en hora de la tienda. Se arma por partes porque la
+ * Fecha límite de una preventa, en hora de la tienda. Se arma por partes porque la
  * puntuación y el «p.m.» de Intl cambian entre Node y los navegadores.
  */
 export function formatCutoff(iso: string): string {

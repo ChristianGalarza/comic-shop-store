@@ -46,7 +46,7 @@ const GROUPS: { status: PullStatus; title: string; hint: string }[] = [
   },
   {
     status: "MISSED",
-    title: "Se pasó el corte",
+    title: "Se pasó la fecha límite",
     hint: "No se pagaron a tiempo. Abre el cómic para ver si quedó alguna copia a la venta.",
   },
 ];
@@ -113,7 +113,7 @@ export default function PullListView() {
           </h2>
           <p className="mb-8 text-slate-500">
             Elige tus series favoritas y aquí aparecerá cada número nuevo para
-            que lo pagues antes de su corte.
+            que lo pagues antes de su fecha límite.
           </p>
           <Link href="/series" className={primaryButton}>
             Buscar series
@@ -140,7 +140,7 @@ export default function PullListView() {
       }));
     } catch (reason) {
       setFailure({ id, message: toMessage(reason) });
-      // Quizá pasó su corte o se pagó en otra pestaña.
+      // Quizá pasó su fecha límite o se pagó en otra pestaña.
       reload();
     }
     setSavingId(null);

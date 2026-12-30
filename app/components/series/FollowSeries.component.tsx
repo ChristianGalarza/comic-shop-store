@@ -22,8 +22,8 @@ export default function FollowSeries({
           ¿Coleccionas {series.name}?
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Síguela y recibes cada número nuevo: lo pagas antes de su corte y
-          cancelas cuando quieras.
+          Síguela y recibes cada número nuevo: lo pagas antes de su fecha límite
+          y cancelas cuando quieras.
         </p>
       </div>
       {subscriptions.error && (

@@ -34,7 +34,7 @@ export default function VariantPicker({
   );
   const variant =
     variants.find((candidate) => candidate.id === variantId) ?? variants[0];
-  // Antes del corte solo falta esta portada: la preventa sigue abierta.
+  // Antes de la fecha límite solo falta esta portada: la preventa sigue abierta.
   const unavailable =
     product.preorderClosesAt && !cutoffPassed
       ? "Agotado"
@@ -154,7 +154,7 @@ function PreorderNotice({
     <Notice tone="info">
       {preorderClosesAt && !cutoffPassed && !soldOut && (
         <p className="mb-1 font-bold">
-          Resérvalo antes del {formatCutoff(preorderClosesAt)}
+          Fecha límite para reservar: {formatCutoff(preorderClosesAt)}
         </p>
       )}
       {releaseDate && (
