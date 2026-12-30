@@ -18,9 +18,11 @@ import { useCart } from "../providers/CartProvider.component";
 
 const SEARCH_ID = "buscar";
 
-const SECTION_LINKS = [
+const NAV_LINKS = [
   { href: "/#novedades", label: "Novedades" },
   { href: "/#proximos", label: "Próximamente" },
+  { href: "/series", label: "Series" },
+  { href: "/mi-pull-list", label: "Mi pull list" },
 ];
 
 function subscribeScroll(notify: () => void) {
@@ -145,7 +147,7 @@ export default function Navbar() {
 
         {/* Enlaces de Navegación (Desktop) */}
         <div
-          className={`hidden lg:flex items-center gap-10 text-[10px] font-black uppercase tracking-[0.25em] ${
+          className={`hidden xl:flex items-center gap-8 whitespace-nowrap text-[10px] font-black uppercase tracking-[0.25em] ${
             solid ? "text-slate-500" : "text-slate-300"
           }`}
         >
@@ -210,7 +212,7 @@ export default function Navbar() {
               </div>
             </div>
           </div>
-          {SECTION_LINKS.map(({ href, label }) => (
+          {NAV_LINKS.map(({ href, label }) => (
             <Link key={href} href={href} className={linkStyle}>
               {label}
             </Link>
@@ -260,7 +262,7 @@ export default function Navbar() {
               setMobileOpen(!mobileOpen);
               if (!mobileOpen) void loadPublishers();
             }}
-            className={`cursor-pointer p-2 lg:hidden ${solid ? "text-slate-700" : "text-white"}`}
+            className={`cursor-pointer p-2 xl:hidden ${solid ? "text-slate-700" : "text-white"}`}
           >
             {mobileOpen ? (
               <X size={22} aria-hidden />
@@ -275,11 +277,11 @@ export default function Navbar() {
       <div
         id="menu-movil"
         hidden={!mobileOpen}
-        className="mt-4 max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-slate-100 pt-4 text-sm font-bold text-slate-700 lg:hidden"
+        className="mt-4 max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-slate-100 pt-4 text-sm font-bold text-slate-700 xl:hidden"
       >
         {[
           { href: "/catalogo", label: "Todo el catálogo" },
-          ...SECTION_LINKS,
+          ...NAV_LINKS,
           { href: "/cuenta", label: "Mi cuenta" },
           { href: "/mis-pedidos", label: "Mis pedidos" },
         ].map(({ href, label }) => (

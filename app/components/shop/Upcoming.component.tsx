@@ -34,7 +34,7 @@ export default async function UpcomingReleases() {
             </h2>
             <p className="text-slate-400 mt-6 font-light max-w-xl mx-auto text-lg">
               Aparta hoy los estrenos que vienen: pagas la preventa ahora y te
-              la enviamos cuando salga a la venta.
+              la entregamos cuando llegue a la tienda.
             </p>
           </div>
 
@@ -100,7 +100,11 @@ function UpcomingCard({ product }: { product: Product }) {
         href={href}
         className="block w-full py-4 rounded-xl border border-white/20 text-center text-[10px] font-black uppercase tracking-[0.2em] hover:bg-white hover:text-brand-dark transition-all mt-auto active:scale-95"
       >
-        {soldOut ? "PREVENTA AGOTADA" : "RESERVAR AHORA"}
+        {!soldOut
+          ? "RESERVAR AHORA"
+          : product.preorderClosesAt
+            ? "PREVENTA CERRADA"
+            : "PREVENTA AGOTADA"}
       </Link>
     </article>
   );

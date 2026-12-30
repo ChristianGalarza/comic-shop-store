@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { soldOutLabel } from "@/libs/catalog";
 import { formatMoney } from "@/libs/money";
 import type { Product } from "@/types/Product.model";
 import ProductImage from "../ui/ProductImage.component";
@@ -16,7 +17,7 @@ export default function ProductCard({ product }: { product: Product }) {
     (product.type === "MERCH" ? "Mercancía" : "Cómic");
   const badge =
     available.length === 0
-      ? "Agotado"
+      ? soldOutLabel(product)
       : product.isPreorder
         ? "Preventa"
         : variants.every((variant) => variant.condition === "USED")

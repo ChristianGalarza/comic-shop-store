@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCartLines, type CartLine } from "@/hooks/useCartLines";
 import { maxQuantity } from "@/libs/cart";
+import { soldOutLabel } from "@/libs/catalog";
 import { formatMoney } from "@/libs/money";
 import {
   removeFromCart,
@@ -43,6 +44,10 @@ export default function CartView() {
 
           <aside className={`${card} space-y-6`} aria-label="Resumen">
             <CartSummary subtotalCents={cart.subtotalCents} />
+            <p className="text-xs text-slate-500">
+              Si prefieres recoger en la tienda, no pagas envío: lo eliges en el
+              siguiente paso.
+            </p>
             {cart.isMixed && (
               <Notice tone="warning">
                 Tu carrito mezcla preventas con artículos disponibles, y se
@@ -52,7 +57,7 @@ export default function CartView() {
             )}
             {cart.hasUnavailable && (
               <Notice tone="warning">
-                Quita los artículos agotados para continuar.
+                Quita los artículos que ya no están disponibles para continuar.
               </Notice>
             )}
             {blocked ? (
@@ -107,7 +112,9 @@ function Line({ line: { variant, quantity } }: { line: CartLine }) {
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-5">
           {variant.available === 0 ? (
-            <span className="text-sm font-bold text-red-700">Agotado</span>
+            <span className="text-sm font-bold text-red-700">
+              {soldOutLabel(product)}
+            </span>
           ) : (
             <QuantityStepper
               label={`Cantidad de ${product.title}`}

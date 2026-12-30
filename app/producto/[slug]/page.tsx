@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/libs/api";
 import { getProduct } from "@/libs/catalog";
-import { formatReleaseDate } from "@/libs/dates";
+import { formatReleaseDate, isPast } from "@/libs/dates";
 import VariantPicker from "../../components/catalog/VariantPicker.component";
 import PageShell from "../../components/ui/PageShell.component";
 
@@ -58,7 +58,12 @@ export default async function ProductPage({
           </>
         )}
       </nav>
-      <VariantPicker product={product}>
+      <VariantPicker
+        product={product}
+        cutoffPassed={
+          product.preorderClosesAt !== null && isPast(product.preorderClosesAt)
+        }
+      >
         {product.description && (
           <p className="whitespace-pre-line leading-relaxed text-slate-600">
             {product.description}

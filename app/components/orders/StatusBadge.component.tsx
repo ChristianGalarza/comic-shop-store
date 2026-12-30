@@ -1,4 +1,5 @@
-import type { OrderStatus } from "@/types/Order.model";
+import { isPartlyDispatched } from "@/libs/orders";
+import type { Order, OrderStatus } from "@/types/Order.model";
 
 const STATUS: Record<OrderStatus, { label: string; style: string }> = {
   PENDING: { label: "Pago pendiente", style: "bg-amber-100 text-amber-900" },
@@ -8,12 +9,20 @@ const STATUS: Record<OrderStatus, { label: string; style: string }> = {
   CANCELLED: { label: "Cancelado", style: "bg-slate-200 text-slate-700" },
 };
 
-export default function StatusBadge({ status }: { status: OrderStatus }) {
+function badgeLabel(order: Order): string {
+  if (isPartlyDispatched(order)) return "Pagado · entrega parcial";
+  if (order.status === "SHIPPED" && order.deliveryMethod === "PICKUP") {
+    return "Listo para recoger";
+  }
+  return STATUS[order.status].label;
+}
+
+export default function StatusBadge({ order }: { order: Order }) {
   return (
     <span
-      className={`inline-block rounded-full px-4 py-2 text-[10px] font-black uppercase tracking-widest ${STATUS[status].style}`}
+      className={`inline-block rounded-full px-4 py-2 text-[10px] font-black uppercase tracking-widest ${STATUS[order.status].style}`}
     >
-      {STATUS[status].label}
+      {badgeLabel(order)}
     </span>
   );
 }

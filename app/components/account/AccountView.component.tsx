@@ -10,9 +10,15 @@ import {
 } from "@/libs/supabase";
 import { useSession } from "../providers/SessionProvider.component";
 import Notice from "../ui/Notice.component";
-import { card, primaryButton, textButton } from "../ui/styles";
+import {
+  card,
+  primaryButton,
+  secondaryButton,
+  textButton,
+} from "../ui/styles";
 import AddressManager from "./AddressManager.component";
 import AuthForm from "./AuthForm.component";
+import PhoneForm from "./PhoneForm.component";
 
 /** `next` ya viene validado: es una ruta interna a la que volver tras entrar. */
 export default function AccountView({ next }: { next: string | null }) {
@@ -64,9 +70,18 @@ export default function AccountView({ next }: { next: string | null }) {
           )}
           <p className="text-sm text-slate-500">{session.user.email}</p>
         </div>
-        <Link href="/mis-pedidos" className={`${primaryButton} w-full`}>
-          Mis pedidos
-        </Link>
+        <div className="space-y-3">
+          <Link href="/mis-pedidos" className={`${primaryButton} w-full`}>
+            Mis pedidos
+          </Link>
+          <Link href="/mi-pull-list" className={`${secondaryButton} w-full`}>
+            Mi pull list
+          </Link>
+          <Link href="/series" className={`${secondaryButton} w-full`}>
+            Series
+          </Link>
+        </div>
+        <PhoneForm />
         {error && <Notice tone="error">{error}</Notice>}
         <button
           type="button"

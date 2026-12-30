@@ -10,6 +10,7 @@ const MENUS = [
       { href: "/catalogo?type=MERCH", label: "Mercancía" },
       { href: "/catalogo?condition=USED", label: "Usados" },
       { href: "/catalogo?preorder=true", label: "Preventas" },
+      { href: "/series", label: "Series" },
     ],
   },
   {
@@ -17,6 +18,7 @@ const MENUS = [
     links: [
       { href: "/cuenta", label: "Mi cuenta" },
       { href: "/mis-pedidos", label: "Mis pedidos" },
+      { href: "/mi-pull-list", label: "Mi pull list" },
       { href: "/carrito", label: "Carrito" },
     ],
   },

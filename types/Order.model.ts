@@ -6,8 +6,21 @@ export type OrderStatus =
   | "SHIPPED"
   | "DELIVERED"
   | "CANCELLED";
-export type PaymentMethod = "CARD" | "OXXO";
+export type PaymentMethod = "CARD" | "OXXO" | "TRANSFER" | "CASH";
+export type DeliveryMethod = "SHIPPING" | "PICKUP";
 export type RefundStatus = "NONE" | "DONE" | "MANUAL_PENDING";
+
+export type DeliveryInput =
+  | { deliveryMethod: "SHIPPING"; addressId: number }
+  | { deliveryMethod: "PICKUP" };
+
+export interface OrderItemDelivery {
+  method: DeliveryMethod;
+  carrier: string | null;
+  trackingNumber: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+}
 
 export interface OrderItem {
   id: number;
@@ -17,6 +30,7 @@ export interface OrderItem {
   quantity: number;
   productSlug: string;
   imageUrl: string | null;
+  delivery: OrderItemDelivery | null; // null = todavía no sale
 }
 
 export interface Order {
@@ -27,7 +41,8 @@ export interface Order {
   subtotalCents: number;
   shippingCents: number;
   totalCents: number;
-  shippingAddress: Omit<Address, "id" | "isDefault">;
+  deliveryMethod: DeliveryMethod;
+  shippingAddress: Omit<Address, "id" | "isDefault"> | null; // null = recoger en tienda
   expiresAt: string;
   paidAt: string | null;
   shippedAt: string | null;

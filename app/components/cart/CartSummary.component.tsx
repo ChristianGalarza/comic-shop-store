@@ -1,5 +1,6 @@
 import { SHIPPING_CENTS, formatMoney } from "@/libs/money";
 
+/** Un envío de 0 es recoger en tienda: la tarifa de envío es fija. */
 export default function CartSummary({
   subtotalCents,
   shippingCents = SHIPPING_CENTS,
@@ -14,8 +15,8 @@ export default function CartSummary({
         <dd>{formatMoney(subtotalCents)}</dd>
       </div>
       <div className="flex justify-between text-slate-600">
-        <dt>Envío</dt>
-        <dd>{formatMoney(shippingCents)}</dd>
+        <dt>{shippingCents === 0 ? "Recoger en tienda" : "Envío"}</dt>
+        <dd>{shippingCents === 0 ? "Gratis" : formatMoney(shippingCents)}</dd>
       </div>
       <div className="flex justify-between border-t border-slate-100 pt-3 text-lg font-black text-brand-dark">
         <dt>Total</dt>

@@ -39,7 +39,10 @@ export interface Product {
   slug: string;
   description: string;
   releaseDate: string | null;
-  isPreorder: boolean;
+  isPreorder: boolean; // true hasta que llega a la tienda, también tras el corte
+  preorderClosesAt: string | null; // null en preventa = se vende por cupo
+  issueNumber: string | null;
+  series: { id: number; name: string } | null;
   featured: boolean;
   publisher: Publisher | null;
   writer: PersonRef | null;
@@ -50,6 +53,12 @@ export interface Product {
 export interface CartVariant extends Variant {
   product: Pick<
     Product,
-    "id" | "title" | "slug" | "type" | "isPreorder" | "releaseDate"
+    | "id"
+    | "title"
+    | "slug"
+    | "type"
+    | "isPreorder"
+    | "preorderClosesAt"
+    | "releaseDate"
   >;
 }

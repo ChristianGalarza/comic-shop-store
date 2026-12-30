@@ -3,29 +3,42 @@
 import { useState } from "react";
 import Link from "next/link";
 import { maxQuantity } from "@/libs/cart";
-import { formatReleaseDate } from "@/libs/dates";
+import { soldOutLabel } from "@/libs/catalog";
+import { formatCutoff, formatReleaseDate } from "@/libs/dates";
 import { formatMoney } from "@/libs/money";
 import type { Product, Variant } from "@/types/Product.model";
 import { addToCart, useCart } from "../providers/CartProvider.component";
+import FollowSeries from "../series/FollowSeries.component";
 import Notice from "../ui/Notice.component";
 import ProductImage from "../ui/ProductImage.component";
 import QuantityStepper from "../ui/QuantityStepper.component";
 import { primaryButton } from "../ui/styles";
 
-/** `children` es la parte de la ficha que no depende de la variante elegida. */
+/**
+ * `children` es la parte de la ficha que no depende de la variante elegida.
+ * `cutoffPassed` lo decide el servidor: comparar aquí con el reloj del cliente
+ * podría romper la hidratación.
+ */
 export default function VariantPicker({
   product,
+  cutoffPassed,
   children,
 }: {
   product: Product;
+  cutoffPassed: boolean;
   children: React.ReactNode;
 }) {
-  const { variants, isPreorder, releaseDate } = product;
+  const { variants, isPreorder, series } = product;
   const [variantId, setVariantId] = useState(
     () => (variants.find((variant) => variant.available > 0) ?? variants[0]).id,
   );
   const variant =
     variants.find((candidate) => candidate.id === variantId) ?? variants[0];
+  // Antes del corte solo falta esta portada: la preventa sigue abierta.
+  const unavailable =
+    product.preorderClosesAt && !cutoffPassed
+      ? "Agotado"
+      : soldOutLabel(product);
 
   return (
     <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20">
@@ -79,7 +92,7 @@ export default function VariantPicker({
                   </span>
                   {option.available === 0 && (
                     <span className="block text-xs font-bold text-red-700">
-                      Agotado
+                      {unavailable}
                     </span>
                   )}
                 </span>
@@ -103,18 +116,59 @@ export default function VariantPicker({
           </div>
         )}
 
-        {isPreorder && releaseDate && (
-          <Notice tone="info">
-            Fecha estimada de lanzamiento:{" "}
-            <strong>{formatReleaseDate(releaseDate)}</strong>. Pagas ahora y lo
-            enviamos cuando salga a la venta.
-          </Notice>
+        {isPreorder && (
+          <PreorderNotice
+            product={product}
+            variant={variant}
+            cutoffPassed={cutoffPassed}
+          />
         )}
 
-        <Purchase key={variant.id} variant={variant} isPreorder={isPreorder} />
+        <Purchase
+          key={variant.id}
+          variant={variant}
+          product={product}
+          unavailable={unavailable}
+        />
+        {series && (
+          <FollowSeries series={series} returnTo={`/producto/${product.slug}`} />
+        )}
         {children}
       </div>
     </div>
+  );
+}
+
+function PreorderNotice({
+  product: { releaseDate, preorderClosesAt },
+  variant,
+  cutoffPassed,
+}: {
+  product: Product;
+  variant: Variant;
+  cutoffPassed: boolean;
+}) {
+  const soldOut = preorderClosesAt !== null && variant.available === 0;
+
+  return (
+    <Notice tone="info">
+      {preorderClosesAt && !cutoffPassed && !soldOut && (
+        <p className="mb-1 font-bold">
+          Resérvalo antes del {formatCutoff(preorderClosesAt)}
+        </p>
+      )}
+      {releaseDate && (
+        <>
+          Fecha estimada de lanzamiento:{" "}
+          <strong>{formatReleaseDate(releaseDate)}</strong>.{" "}
+        </>
+      )}
+      {!soldOut
+        ? "Pagas ahora y te lo entregamos cuando llegue a la tienda."
+        : cutoffPassed
+          ? "La preventa ya cerró y no quedan copias."
+          : "Esta portada no se puede reservar; elige otra."}
+    </Notice>
   );
 }
 
@@ -161,10 +215,13 @@ function Gallery({ variant, title }: { variant: Variant; title: string }) {
 
 function Purchase({
   variant,
-  isPreorder,
+  product,
+  unavailable,
 }: {
   variant: Variant;
-  isPreorder: boolean;
+  product: Product;
+  /** Texto del botón cuando no hay piezas. */
+  unavailable: string;
 }) {
   const { items } = useCart();
   const [quantity, setQuantity] = useState(1);
@@ -204,8 +261,8 @@ function Purchase({
           }}
         >
           {soldOut
-            ? "Agotado"
-            : isPreorder
+            ? unavailable
+            : product.isPreorder
               ? "Reservar"
               : "Añadir al carrito"}
         </button>

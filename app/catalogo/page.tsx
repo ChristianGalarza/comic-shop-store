@@ -5,6 +5,7 @@ import {
   catalogQuery,
   getProducts,
   getPublishers,
+  parsePage,
   type CatalogFilters as Filters,
 } from "@/libs/catalog";
 import { toMessage } from "@/libs/api";
@@ -12,7 +13,8 @@ import CatalogFilters from "../components/catalog/CatalogFilters.component";
 import ProductCard from "../components/shop/ProductCard.component";
 import Notice from "../components/ui/Notice.component";
 import PageShell from "../components/ui/PageShell.component";
-import { secondaryButton, textButton } from "../components/ui/styles";
+import Pagination from "../components/ui/Pagination.component";
+import { textButton } from "../components/ui/styles";
 
 export const metadata: Metadata = { title: "Catálogo" };
 
@@ -40,11 +42,7 @@ export default async function CatalogPage({
 }: PageProps<"/catalogo">) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const requestedPage = Number(params.page);
-  const page =
-    Number.isSafeInteger(requestedPage) && requestedPage > 0
-      ? requestedPage
-      : 1;
+  const page = parsePage(params.page);
 
   const [products, publishers] = await Promise.allSettled([
     getProducts(filters, page),
@@ -104,8 +102,6 @@ function Results({
     );
   }
 
-  const lastPage = Math.ceil(total / pageSize);
-
   return (
     <>
       <p role="status" className="mb-8 text-sm text-slate-500">
@@ -116,26 +112,12 @@ function Results({
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
-      {lastPage > 1 && (
-        <nav
-          aria-label="Páginas del catálogo"
-          className="mt-20 flex flex-wrap items-center justify-center gap-6"
-        >
-          {page > 1 && (
-            <Link href={catalogHref(filters, page - 1)} className={secondaryButton}>
-              Anterior
-            </Link>
-          )}
-          <span className="text-sm text-slate-500">
-            Página {page} de {lastPage}
-          </span>
-          {page < lastPage && (
-            <Link href={catalogHref(filters, page + 1)} className={secondaryButton}>
-              Siguiente
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pagination
+        label="Páginas del catálogo"
+        page={page}
+        lastPage={Math.ceil(total / pageSize)}
+        hrefFor={(target) => catalogHref(filters, target)}
+      />
     </>
   );
 }

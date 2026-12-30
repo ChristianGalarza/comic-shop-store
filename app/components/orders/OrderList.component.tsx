@@ -63,6 +63,7 @@ export default function OrderList() {
             <p className="mt-1 text-xs text-slate-500">
               {formatDateTime(order.createdAt)}
               {order.isPreorder && " · Preventa"}
+              {order.deliveryMethod === "PICKUP" && " · Recoger en tienda"}
             </p>
             <p className="mt-2 text-sm text-slate-600">
               {order.items
@@ -70,11 +71,11 @@ export default function OrderList() {
                 .join(", ")}
             </p>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <span className="font-black text-brand-primary">
               {formatMoney(order.totalCents)}
             </span>
-            <StatusBadge status={order.status} />
+            <StatusBadge order={order} />
           </div>
         </li>
       ))}

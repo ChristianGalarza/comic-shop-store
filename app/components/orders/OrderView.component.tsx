@@ -7,7 +7,13 @@ import { useRequireSession } from "@/hooks/useRequireSession";
 import { ApiError, api, toMessage } from "@/libs/api";
 import { formatDateTime } from "@/libs/dates";
 import { formatMoney } from "@/libs/money";
-import type { Order, OrderDetail } from "@/types/Order.model";
+import { dispatchedItems, isPartlyDispatched } from "@/libs/orders";
+import type {
+  Order,
+  OrderDetail,
+  OrderItemDelivery,
+  PaymentMethod,
+} from "@/types/Order.model";
 import AddressText from "../account/AddressText.component";
 import CartSummary from "../cart/CartSummary.component";
 import ConfirmButton from "../ui/ConfirmButton.component";
@@ -15,6 +21,13 @@ import Notice from "../ui/Notice.component";
 import ProductImage from "../ui/ProductImage.component";
 import { card, primaryButton, textButton } from "../ui/styles";
 import StatusBadge from "./StatusBadge.component";
+
+const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  CARD: "Tarjeta",
+  OXXO: "OXXO",
+  TRANSFER: "Transferencia",
+  CASH: "Efectivo",
+};
 
 export default function OrderView({ id }: { id: number }) {
   useRequireSession(`/mis-pedidos/${id}`);
@@ -51,7 +64,7 @@ export default function OrderView({ id }: { id: number }) {
     <div className="space-y-6">
       {failure}
       <div className="flex flex-wrap items-center gap-4" role="status">
-        <StatusBadge status={order.status} />
+        <StatusBadge order={order} />
         {order.isPreorder && (
           <span className="text-sm font-bold text-slate-500">Preventa</span>
         )}
@@ -83,6 +96,15 @@ export default function OrderView({ id }: { id: number }) {
                   <p className="text-slate-500">
                     {item.quantity} × {formatMoney(item.unitPriceCents)}
                   </p>
+                  {item.delivery ? (
+                    <DeliveryStatus delivery={item.delivery} />
+                  ) : (
+                    isPartlyDispatched(order) && (
+                      <p className="mt-1 text-slate-500">
+                        Pendiente de entrega
+                      </p>
+                    )
+                  )}
                 </div>
                 <span className="text-sm font-bold">
                   {formatMoney(item.unitPriceCents * item.quantity)}
@@ -95,6 +117,11 @@ export default function OrderView({ id }: { id: number }) {
               subtotalCents={order.subtotalCents}
               shippingCents={order.shippingCents}
             />
+            {order.paymentMethod && (
+              <p className="mt-3 text-sm text-slate-500">
+                Método de pago: {PAYMENT_LABELS[order.paymentMethod]}
+              </p>
+            )}
           </div>
         </section>
 
@@ -105,14 +132,46 @@ export default function OrderView({ id }: { id: number }) {
             </h2>
             <Timeline order={order} />
           </section>
-          <section aria-labelledby="envio" className={card}>
-            <h2 id="envio" className="mb-4 font-black">
-              Envío a
+          <section aria-labelledby="entrega" className={card}>
+            <h2 id="entrega" className="mb-4 font-black">
+              {order.shippingAddress ? "Envío a" : "Entrega"}
             </h2>
-            <AddressText address={order.shippingAddress} />
+            {order.shippingAddress ? (
+              <AddressText address={order.shippingAddress} />
+            ) : (
+              <p className="text-sm text-slate-600">Recoger en tienda</p>
+            )}
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+function DeliveryStatus({
+  delivery: { method, carrier, trackingNumber, shippedAt, deliveredAt },
+}: {
+  delivery: OrderItemDelivery;
+}) {
+  const tracking = [
+    carrier && `Paquetería: ${carrier}`,
+    trackingNumber && `Guía: ${trackingNumber}`,
+  ].filter(Boolean);
+  let status = "Preparando el envío";
+  if (deliveredAt) status = `Entregado el ${formatDateTime(deliveredAt)}`;
+  else if (method === "PICKUP") status = "Listo para recoger en la tienda";
+  else if (shippedAt) status = `Enviado el ${formatDateTime(shippedAt)}`;
+
+  return (
+    <div className="mt-1 break-words">
+      <p
+        className={`font-bold ${deliveredAt ? "text-emerald-700" : "text-sky-800"}`}
+      >
+        {status}
+      </p>
+      {tracking.length > 0 && (
+        <p className="text-slate-600">{tracking.join(" · ")}</p>
+      )}
     </div>
   );
 }
@@ -197,15 +256,26 @@ function PendingPayment({
   );
 }
 
+function paidMessage(order: Order): string {
+  if (isPartlyDispatched(order)) {
+    return `Tu pedido va por partes: ya preparamos o entregamos ${dispatchedItems(order).length} de ${order.items.length} artículos. Abajo ves cómo va cada uno.`;
+  }
+  if (order.deliveryMethod === "PICKUP") {
+    return order.isPreorder
+      ? "Podrás recoger tu preventa cuando llegue a la tienda."
+      : "Estamos preparando tu pedido para que lo recojas en la tienda.";
+  }
+  return order.isPreorder
+    ? "Enviaremos tu preventa cuando llegue a la tienda."
+    : "Estamos preparando el envío.";
+}
+
 function Outcome({ order }: { order: Order }) {
   return (
     <>
       {order.status === "PAID" && (
         <Notice tone="success">
-          Recibimos tu pago.{" "}
-          {order.isPreorder
-            ? "Enviaremos tu preventa cuando salga a la venta."
-            : "Estamos preparando el envío."}
+          Recibimos tu pago. {paidMessage(order)}
         </Notice>
       )}
       {order.status === "CANCELLED" && (
@@ -216,15 +286,15 @@ function Outcome({ order }: { order: Order }) {
       )}
       {order.refundStatus === "MANUAL_PENDING" && (
         <Notice tone="warning">
-          Tu reembolso está pendiente. Los pagos en OXXO no se pueden devolver
-          de forma automática, así que la tienda lo hará manualmente.
+          Tu reembolso está pendiente. Este pago no se puede devolver de forma
+          automática, así que la tienda lo hará manualmente.
         </Notice>
       )}
       {order.refundStatus === "DONE" && (
         <Notice tone="success">
-          {order.paymentMethod === "OXXO"
-            ? "La tienda ya hizo tu reembolso."
-            : "Reembolsamos el pago a tu tarjeta. Tu banco puede tardar unos días en mostrarlo."}
+          {order.paymentMethod === "CARD"
+            ? "Reembolsamos el pago a tu tarjeta. Tu banco puede tardar unos días en mostrarlo."
+            : "La tienda ya hizo tu reembolso."}
         </Notice>
       )}
     </>
@@ -235,7 +305,11 @@ function Timeline({ order }: { order: Order }) {
   const steps = [
     { label: "Pedido creado", date: order.createdAt },
     { label: "Pago recibido", date: order.paidAt },
-    { label: "Enviado", date: order.shippedAt },
+    {
+      label:
+        order.deliveryMethod === "PICKUP" ? "Listo para recoger" : "Enviado",
+      date: order.shippedAt,
+    },
     { label: "Entregado", date: order.deliveredAt },
     { label: "Cancelado", date: order.cancelledAt },
   ];
